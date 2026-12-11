@@ -2,8 +2,21 @@
 #
 # Set the configuration of Managed Service for Kubernetes cluster
 
+terraform {
+  required_providers {
+    yandex = {
+      source = "yandex-cloud/yandex"
+    }
+  }
+}
+
+variable "zone" {
+  description = "Availability zone for the subnet and node group. Run `yc compute zone list` to see the available zones."
+  type        = string
+}
+
 locals {
-  zone_a_v4_cidr_blocks = "10.1.0.0/16"   # Set the CIDR block for subnet in the ru-central1-a availability zone.
+  zone_a_v4_cidr_blocks = "10.1.0.0/16"   # Set the CIDR block for subnet in the selected availability zone.
   cluster_ipv4_cidr     = "10.112.0.0/16" # Set IP range for allocating pod addresses.
   service_ipv4_cidr     = "10.96.0.0/16"  # Set IP range for allocating service addresses.
   folder_id             = ""              # Set your cloud folder ID.
@@ -17,9 +30,9 @@ resource "yandex_vpc_network" "k8s-network" {
 }
 
 resource "yandex_vpc_subnet" "subnet-a" {
-  description    = "Subnet in ru-central1-a availability zone"
+  description    = "Subnet in ${var.zone} availability zone"
   name           = "subnet-a"
-  zone           = "ru-central1-a"
+  zone           = var.zone
   network_id     = yandex_vpc_network.k8s-network.id
   v4_cidr_blocks = [local.zone_a_v4_cidr_blocks]
 }
@@ -222,7 +235,7 @@ resource "yandex_kubernetes_node_group" "k8s-node-group" {
 
   allocation_policy {
     location {
-      zone = "ru-central1-a"
+      zone = var.zone
     }
   }
 
