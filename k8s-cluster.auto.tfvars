@@ -1,0 +1,1 @@
+zone = "<availability_zone>"
